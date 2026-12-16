@@ -1,6 +1,6 @@
 # Consistent Hashing
 
-Maps keys to nodes so that adding or removing a node moves only its share of keys, instead of remapping everything. `make && ./ring` builds and prints three reports over 100,000 keys.
+Maps keys to nodes so that adding or removing a node moves only its share of keys, instead of remapping everything. The demo prints three reports over 100,000 keys.
 
 - **Hash:** FNV-1a followed by a SplitMix64 finalizer. FNV-1a alone has weak avalanche; the finalizer helps spread points around the ring.
 - **Ring:** `map<uint64_t, string>` from hash point to node. Lookup uses `lower_bound` to find the next clockwise point, wrapping to the first point when needed.
@@ -20,7 +20,14 @@ Use `make clean` to remove the generated executable.
 
 The executable uses deterministic generated keys to report node-removal movement, load distribution, and the movement caused by adding a node.
 
-Removing a node moves only its own keys. The included check found 0 keys displaced from the untouched nodes.
+```console
+removing node B from a 3 node ring
+  keys that moved off B        29815
+  keys that moved off A or C       0  (want 0)
+  OK
+```
+
+Removing a node moves only its own keys; none of the keys on the other nodes move.
 
 ```console
 distribution, 10 nodes / 100000 keys
@@ -56,3 +63,7 @@ ring.removeNode("node-a");
 ```
 
 `getNode` returns an empty string when the ring has no nodes. This is an educational implementation; it does not provide networking, persistence, or synchronization for concurrent access.
+
+## License
+
+Released under the [MIT License](LICENSE). Part of [square-one](https://github.com/omanshchoudhary/square-one), a collection of systems and CS projects.
